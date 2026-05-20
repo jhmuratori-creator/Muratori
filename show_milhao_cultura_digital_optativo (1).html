@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Show do Milhão - Potenciação de Frações</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:radial-gradient(circle at top,#063f8c,#00142f 55%,#000814);
+    color:white;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+.app{
+    width:100%;
+    min-height:100vh;
+    display:grid;
+    grid-template-columns:360px 1fr;
+    gap:18px;
+    padding:18px;
+}
+
+.sidebar{
+    background:rgba(255,255,255,0.12);
+    border:2px solid rgba(255,255,255,0.18);
+    border-radius:24px;
+    padding:18px;
+    box-shadow:0 0 30px rgba(0,0,0,0.35);
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+
+.logo-area{text-align:center}
+
+.logo-area img{
+    width:135px;
+    height:135px;
+    object-fit:contain;
+    border-radius:50%;
+    background:white;
+    padding:8px;
+    box-shadow:0 0 22px rgba(255,215,0,0.9);
+}
+
+h1{
+    margin:6px 0 4px;
+    font-size:clamp(22px,2.4vw,34px);
+    color:#ffdf4d;
+    text-align:center;
+    text-shadow:2px 2px 6px rgba(0,0,0,0.8);
+}
+
+.subtitle{
+    text-align:center;
+    font-size:15px;
+    opacity:0.9;
+}
+
+#teams{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:8px;
+}
+
+.team{
+    padding:10px;
+    background:rgba(255,255,255,0.14);
+    border:2px solid rgba(255,255,255,0.18);
+    border-radius:14px;
+    font-size:15px;
+    text-align:center;
+}
+
+.team.active{
+    background:linear-gradient(135deg,#ffe45e,#ffb703);
+    color:#111;
+    font-weight:bold;
+    border-color:white;
+}
+
+#questionBox{
+    background:white;
+    color:#111;
+    border-radius:22px;
+    padding:18px;
+    display:none;
+    border:4px solid #ffcf33;
+}
+
+#timer{
+    font-size:32px;
+    font-weight:bold;
+    text-align:center;
+    color:#b00020;
+}
+
+#question{
+    font-size:clamp(22px,2vw,32px);
+    text-align:center;
+}
+
+#answer{
+    width:100%;
+    padding:18px;
+    font-size:30px;
+    text-align:center;
+    border:3px solid #004e92;
+    border-radius:16px;
+}
+
+.optionBtn{
+    width:100%;
+    margin-top:10px;
+    padding:16px;
+    font-size:22px;
+    font-weight:bold;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(135deg,#ffdf4d,#ffb703);
+    cursor:pointer;
+}
+
+.optionBtn:hover{
+    transform:scale(1.02);
+}
+
+.actions{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+    margin-top:12px;
+}
+
+button{
+    width:100%;
+    padding:18px;
+    font-size:23px;
+    font-weight:bold;
+    border:none;
+    border-radius:16px;
+    cursor:pointer;
+}
+
+.correct{
+    background:linear-gradient(135deg,#20bf55,#01baef);
+    color:white;
+}
+
+.pass{
+    background:linear-gradient(135deg,#ff9f1c,#ffbf69);
+    color:#111;
+}
+
+.main{
+    background:rgba(0,0,0,0.22);
+    border:2px solid rgba(255,255,255,0.15);
+    border-radius:24px;
+    padding:18px;
+}
+
+.top-info{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+}
+
+.top-info h2{
+    color:#ffdf4d;
+}
+
+.badge{
+    background:rgba(255,255,255,0.16);
+    border-radius:999px;
+    padding:10px 16px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+#gameBoard{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(64px,1fr));
+    gap:10px;
+}
+
+.card{
+    aspect-ratio:1 / 1.18;
+    min-height:70px;
+    background:linear-gradient(145deg,#ffe45e,#ffb703);
+    color:#111;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    border-radius:16px;
+    font-weight:bold;
+    font-size:clamp(18px,2vw,28px);
+    border:3px solid rgba(255,255,255,0.85);
+    box-shadow:0 6px 0 #a86f00,0 10px 18px rgba(0,0,0,0.35);
+}
+
+.card:hover{
+    transform:translateY(-4px);
+}
+
+.card.used{
+    background:linear-gradient(145deg,#777,#444);
+    color:#ddd;
+    cursor:not-allowed;
+    box-shadow:none;
+}
+
+#winner{
+    font-size:28px;
+    margin-top:14px;
+    padding:18px;
+    border-radius:18px;
+    background:linear-gradient(135deg,#ffdf4d,#ff9f1c);
+    color:#111;
+    font-weight:bold;
+    text-align:center;
+    display:none;
+}
+
+@media(max-width:900px){
+    .app{
+        grid-template-columns:1fr;
+    }
+
+    #teams{
+        grid-template-columns:repeat(3,1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="logo-area">
+            <img src="logo.png" alt="Logo">
+        </div>
+
+        <h1>💰 Show do Milhão</h1>
+        <div class="subtitle">Cultura Digital - Nível Médio e Difícil</div>
+
+        <div id="teams"></div>
+
+        <div id="questionBox">
+            <div id="timer">⏱️ 15</div>
+
+            <h2 id="question"></h2>
+
+            
+<div id="optionsArea"></div>
+
+
+            <div class="actions">
+                <button class="correct" onclick="checkAnswer()">✅ Responder</button>
+                <button class="pass" onclick="passTurn()">➡️ Passar</button>
+            </div>
+        </div>
+
+        <div id="winner"></div>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="top-info">
+            <h2>Escolha uma carta</h2>
+            <div class="badge">120 cartas de Cultura Digital</div>
+        </div>
+
+        <div id="gameBoard"></div>
+
+    </main>
+
+</div>
+
+<script>
+const teams = Array.from({length:6}, (_,i)=>({
+    name:"Equipe " + (i+1),
+    score:0
+}));
+
+let currentTeam = 0;
+let currentAnswer = "";
+let currentCard = null;
+let timer;
+let timeLeft = 15;
+
+const questions = [
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+{
+type:"question",
+q:"O que significa a sigla LGPD no Brasil?",
+options:['Lei Geral de Proteção de Dados', 'Lei de Gestão Pública Digital', 'Lei Global de Processamento Digital', 'Lei Geral de Programação Digital'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual tecnologia permite armazenar arquivos na internet?",
+options:['Computação em nuvem', 'Realidade aumentada', 'Bluetooth', 'Streaming'],
+a:"A"
+},
+{
+type:"question",
+q:"O que é phishing?",
+options:['Golpe para roubar dados', 'Rede social', 'Programa de edição', 'Sistema operacional'],
+a:"A"
+},
+{
+type:"question",
+q:"Qual protocolo é usado para navegação segura na web?",
+options:['TCP', 'HTML', 'FTP', 'HTTPS'],
+a:"D"
+},
+{
+type:"question",
+q:"O que é inteligência artificial?",
+options:['Armazenamento físico', 'Tipo de antivírus', 'Rede social', 'Simulação da inteligência humana por máquinas'],
+a:"D"
+},
+];
+
+// 5 cartas perde tudo
+
+for(let i = 0; i < 5; i++){
+    questions.push({
+        type:"special",
+        action:"loseAll",
+        q:"💣 PERDE TUDO! A equipe perdeu todos os pontos."
+    });
+}
+
+// 5 cartas ganha 300 pontos
+for(let i = 0; i < 5; i++){
+    questions.push({
+        type:"special",
+        action:"gain300",
+        q:"🎁 BÔNUS! A equipe ganhou 300 pontos."
+    });
+}
+
+// 5 cartas ganha 200 pontos
+for(let i = 0; i < 5; i++){
+    questions.push({
+        type:"special",
+        action:"gain200",
+        q:"⭐ BÔNUS! A equipe ganhou 200 pontos."
+    });
+}
+
+// 5 cartas passa a vez
+for(let i = 0; i < 5; i++){
+    questions.push({
+        type:"special",
+        action:"pass",
+        q:"➡️ PASSA A VEZ! A equipe não responde nesta rodada."
+    });
+}
+
+// embaralha todas as cartas
+questions.sort(() => Math.random() - 0.5);
+
+
+function renderTeams(){
+    const div = document.getElementById("teams");
+    div.innerHTML = "";
+
+    teams.forEach((t,i)=>{
+        div.innerHTML += `
+        <div class="team ${i === currentTeam ? 'active' : ''}">
+            ${t.name}<br>
+            💰 ${t.score}
+        </div>
+        `;
+    });
+}
+
+function createBoard(){
+    const board = document.getElementById("gameBoard");
+    board.innerHTML = "";
+
+    questions.forEach((qObj,index)=>{
+        const card = document.createElement("div");
+        card.className = "card";
+        card.textContent = index + 1;
+
+        card.onclick = ()=>{
+            if(card.classList.contains("used")) return;
+
+            currentCard = card;
+
+            if(qObj.type === "special"){
+                applySpecialCard(qObj);
+                return;
+            }
+
+showQuestion(qObj);
+        };
+
+        board.appendChild(card);
+    });
+}
+
+
+function showQuestion(qObj){
+    currentAnswer = qObj.a;
+
+    document.getElementById("question").textContent = qObj.q;
+
+    let htmlOptions = "";
+
+    qObj.options.forEach((op,index)=>{
+        const letra = ["A","B","C","D"][index];
+
+        htmlOptions += `
+        <button class="optionBtn" onclick="selectAnswer('${letra}')">
+            ${letra}) ${op}
+        </button>
+        `;
+    });
+
+    document.getElementById("optionsArea").innerHTML = htmlOptions;
+
+    document.getElementById("questionBox").style.display = "block";
+
+    startTimer();
+}
+
+function selectAnswer(resp){
+    clearInterval(timer);
+
+    if(resp === currentAnswer){
+        alert("🎉 Correto! +100 pontos");
+        teams[currentTeam].score += 100;
+    }else{
+        alert("❌ Errado! Resposta correta: " + currentAnswer);
+        teams[currentTeam].score -= 100;
+
+        if(teams[currentTeam].score < 0){
+            teams[currentTeam].score = 0;
+        }
+    }
+
+    nextTurn();
+}
+
+function applySpecialCard(cardData){
+    if(currentCard){
+        currentCard.classList.add("used");
+    }
+
+    if(cardData.action === "loseAll"){
+        teams[currentTeam].score = 0;
+        alert(cardData.q);
+    }
+
+    if(cardData.action === "gain300"){
+        teams[currentTeam].score += 300;
+        alert(cardData.q);
+    }
+
+    if(cardData.action === "gain200"){
+        teams[currentTeam].score += 200;
+        alert(cardData.q);
+    }
+
+    if(cardData.action === "pass"){
+        alert(cardData.q);
+    }
+
+    currentTeam = (currentTeam + 1) % teams.length;
+
+    renderTeams();
+    checkWinner();
+}
+
+function startTimer(){
+    clearInterval(timer);
+
+    timeLeft = 15;
+    document.getElementById("timer").textContent = "⏱️ " + timeLeft;
+
+    timer = setInterval(()=>{
+        timeLeft--;
+
+        document.getElementById("timer").textContent = "⏱️ " + timeLeft;
+
+        if(timeLeft <= 0){
+            clearInterval(timer);
+            alert("⏰ Tempo esgotado!");
+            nextTurn();
+        }
+    },1000);
+}
+
+function passTurn(){
+    clearInterval(timer);
+    alert("➡️ Passou a vez!");
+    nextTurn();
+}
+
+function nextTurn(){
+    if(currentCard){
+        currentCard.classList.add("used");
+    }
+
+    document.getElementById("questionBox").style.display = "none";
+    document.getElementById("answer").value = "";
+
+    currentTeam = (currentTeam + 1) % teams.length;
+
+    renderTeams();
+    checkWinner();
+}
+
+function checkWinner(){
+    const used = document.querySelectorAll(".card.used").length;
+
+    if(used >= 120){
+        let winner = teams.reduce((a,b)=> a.score > b.score ? a : b);
+
+        document.getElementById("winner").style.display = "block";
+
+        document.getElementById("winner").textContent =
+        "🏆 VENCEDOR: " +
+        winner.name +
+        " com " +
+        winner.score +
+        " pontos!";
+    }
+}
+
+renderTeams();
+createBoard();
+</script>
+
+</body>
+</html>
